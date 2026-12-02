@@ -43,6 +43,12 @@ export const ErrorCode = {
   /** ยังไม่ได้กรอก Channel Secret ของ OA ช่องทางนั้นในเมนูตั้งค่า */
   LINE_CHANNEL_NOT_CONFIGURED: 'LINE_CHANNEL_NOT_CONFIGURED',
   SERVICE_REQUEST_ALREADY_PROCESSED: 'SERVICE_REQUEST_ALREADY_PROCESSED',
+  /**
+   * `CR-059` · `REQ-SRQ-033` — คืนสถานะเป็น "รอดำเนินการ" ได้เฉพาะคำร้องที่สถานะ **ปฏิเสธ**
+   * แยกจาก `SERVICE_REQUEST_ALREADY_PROCESSED` เพราะคนละอาการ: ตัวนั้นคือ "ตัดสินไปแล้ว"
+   * ตัวนี้คือ "ตัดสินไปแล้วแต่คนละทาง" (อนุมัติแล้ว = คืนไม่ได้ · รออยู่แล้ว = ไม่ต้องคืน)
+   */
+  SERVICE_REQUEST_NOT_REJECTED: 'SERVICE_REQUEST_NOT_REJECTED',
   LINE_LINK_TOKEN_EXPIRED: 'LINE_LINK_TOKEN_EXPIRED',
   /** รหัสประจำตัวที่กรอกในหน้าเชื่อมต่อ LINE ไม่ตรงกับ profile ที่ลิงก์ระบุ — REQ-SEC-032 (ลิงก์ยังไม่ถูกใช้ทิ้ง) */
   LINE_LINK_STAFF_CODE_MISMATCH: 'LINE_LINK_STAFF_CODE_MISMATCH',
