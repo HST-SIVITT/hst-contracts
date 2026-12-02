@@ -81,6 +81,14 @@ export const ErrorCode = {
   LINE_RICH_MENU_PUBLISH_FAILED: 'LINE_RICH_MENU_PUBLISH_FAILED',
   /** `CR-039` · `REQ-SET-044` — ผังยังไม่ครบตามกติกาของ LINE · `details.issues` บอกว่าขาดอะไร */
   LINE_RICH_MENU_INVALID: 'LINE_RICH_MENU_INVALID',
+  /**
+   * `T-255` — โปรเซสกำลังปิดตัว (SIGTERM จาก rolling update/scale-down) จึง **ไม่รับงานใหม่**
+   *
+   * ใช้กับ endpoint ที่ "ตอบ 200 แล้วทำงานต่อหลังบ้าน" เท่านั้น (LINE webhook) —
+   * การตอบ 200 ทั้งที่กำลังจะตายคือการสัญญาว่าจะทำให้เสร็จแล้วไม่ทำ · ตอบ 503
+   * ให้ผู้เรียกเห็นว่าล้มเหลวและส่งซ้ำได้ ดีกว่าหายเงียบ (ข้อควรระวังข้อ 301)
+   */
+  SERVICE_SHUTTING_DOWN: 'SERVICE_SHUTTING_DOWN',
   /** ใช้กับ validation error ทั่วไปที่ไม่มี code เฉพาะ */
   VALIDATION_FAILED: 'VALIDATION_FAILED',
   NOT_FOUND: 'NOT_FOUND',
