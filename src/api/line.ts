@@ -66,6 +66,15 @@ export interface LiffPageConfig {
 }
 
 /**
+ * `CR-054` · `REQ-SRQ-029` — คำที่หน้า LIFF จะส่งเข้าห้องแชท **ในนามคนไข้** ผ่าน `liff.sendMessages()`
+ * ค่ามาจากช่อง `activationMessage` ของแม่แบบ `patient.welcome` (เมนูตั้งค่า → ข้อความอัตโนมัติ)
+ * ต้องดึงสด ๆ ตอนเปิดหน้า **ห้ามฝังในลิงก์** ไม่งั้นการ์ดเก่าจะส่งคำเดิมตลอดไป
+ */
+export interface LiffWelcomeActivationView {
+  message: string;
+}
+
+/**
  * คำร้องขอใช้บริการที่ฝั่ง CMS เห็น — FT-05 · REQ-SRQ-020
  * ข้อมูล LINE (ชื่อ/รูป/user id) อยู่ใน `line_accounts` แต่ list ของเมนูนี้ต้องแสดงคู่กันเสมอ
  */

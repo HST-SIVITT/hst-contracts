@@ -81,6 +81,12 @@ const text = (
 
 const altText = (placeholders?: readonly string[]) => line('altText', LINE_ALT_TEXT_MAX, placeholders);
 
+/**
+ * `CR-054` · `REQ-SRQ-029` — ข้อความที่ **หน้า LIFF ส่งแทนคนไข้** ตอนเปิดจากการ์ดต้อนรับ
+ * เป็นข้อความในห้องแชทจริง ไม่ใช่ label บนการ์ด → สั้น ๆ พอให้แอดมินกวาดตาเห็นว่า "คนไข้ active"
+ */
+export const LINE_ACTIVATION_MESSAGE_MAX = 100;
+
 /** ความยาวของ label/หัวข้อในการ์ด — ไม่ใช่ข้อจำกัดของ LINE แต่กันข้อความล้นการ์ดบนมือถือ */
 const LABEL_MAX = 40;
 const HEADING_MAX = 80;
@@ -112,6 +118,8 @@ export const MESSAGE_TEMPLATE_DEFINITIONS: readonly MessageTemplateDefinition[] 
       text('body', LINE_TEXT_MAX),
       line('actionPrompt', 160),
       line('actionLabel', LINE_BUTTON_LABEL_MAX),
+      // `CR-054` · `REQ-SRQ-029` — ข้อความที่ถูกส่งเข้าห้องแชท **ในนามคนไข้** เมื่อกดปุ่มในการ์ด
+      line('activationMessage', LINE_ACTIVATION_MESSAGE_MAX),
       altText(),
     ],
   },

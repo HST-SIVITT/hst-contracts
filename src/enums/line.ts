@@ -173,3 +173,24 @@ export function liffUrl(liffId: string | null | undefined): string | null {
   const trimmed = (liffId ?? '').trim();
   return trimmed.length > 0 ? `${LIFF_URL_PREFIX}${trimmed}` : null;
 }
+
+/**
+ * `CR-054` · `REQ-SRQ-029` — ตัวชี้ว่า "หน้า LIFF ถูกเปิดจาก **ปุ่มในการ์ดต้อนรับ**"
+ *
+ * ⚠️ ฝัง **ตัวชี้** ไม่ใช่ตัวข้อความ (ข้อควรระวัง 260 — ลิงก์ที่ส่งเข้า LINE แล้วแก้ย้อนหลังไม่ได้)
+ *    แอดมินแก้คำในเมนูตั้งค่าเมื่อไรก็ได้ การ์ดเก่าที่ค้างอยู่ในห้องแชทจะส่งคำใหม่ตามไปด้วย
+ *    หน้า `link` ยังถูกเปิดจาก QR/ลิงก์ของเจ้าหน้าที่ได้ด้วย ตัวชี้นี้จึงเป็นตัวแยกสองเส้นทาง
+ */
+export const LIFF_WELCOME_PARAM = 'welcome';
+export const LIFF_WELCOME_PARAM_VALUE = '1';
+
+/** ต่อตัวชี้เข้ากับ LIFF URL — LIFF ส่ง query ต่อไปให้ endpoint ของหน้าเอง */
+export function liffWelcomeUrl(url: string): string {
+  const separator = url.includes('?') ? '&' : '?';
+  return `${url}${separator}${LIFF_WELCOME_PARAM}=${LIFF_WELCOME_PARAM_VALUE}`;
+}
+
+/** หน้านี้ถูกเปิดจากการ์ดต้อนรับหรือเปล่า — รับ query string ดิบ (`window.location.search`) */
+export function isLiffWelcomeEntry(search: string): boolean {
+  return new URLSearchParams(search).get(LIFF_WELCOME_PARAM) === LIFF_WELCOME_PARAM_VALUE;
+}
