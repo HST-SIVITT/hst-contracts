@@ -26,6 +26,12 @@ export const SettingGroup = {
   BRANDING: 'branding',
   ORDER_STATUS_COLORS: 'order-status-colors',
   /**
+   * `CR-055` · `REQ-CHT-026` — สีของห้องแชทแยกตาม LINE OA (4 จุด × 4 channel)
+   * มีหน้าของตัวเองที่ `settings/chat-channel-colors` เพราะต้องมีตัวอย่างสดให้เห็นก่อนบันทึก
+   * (แม่แบบเดียวกับ `VIDEOCON` / `BRANDING`)
+   */
+  CHAT_CHANNEL_COLORS: 'chat-channel-colors',
+  /**
    * รูปแบบรหัสใบงาน — `CR-035` · `REQ-SET-037`..`REQ-SET-039`
    * มีหน้าของตัวเองที่ `settings/order-code` (ต้องแสดงเลขวิ่งปัจจุบัน + ตัวอย่างรหัสสด ๆ
    * ซึ่งฟอร์มกลางของหมวดอื่นเรนเดอร์ไม่ได้ · แม่แบบเดียวกับ `VIDEOCON`)

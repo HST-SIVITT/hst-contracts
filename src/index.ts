@@ -18,11 +18,15 @@ export * from './api/tele-link';
 export * from './api/addresses';
 export * from './api/line';
 export * from './api/message-templates';
+// `CR-055` · `REQ-SET-053`..`055` — หน้าตา/ขนาดตัวอักษรของการ์ด LINE
+export * from './api/line-card-design';
 export * from './api/chat';
 export * from './api/pickup-locations';
 export * from './api/delivery-distance';
 export * from './api/time-slots';
 export * from './ui/status-colors';
+// `CR-055` · `REQ-CHT-026` — สีห้องแชทแยกตาม LINE OA
+export * from './ui/chat-channel-colors';
 
 export * from './api/payout-eligibility';
 export * from './api/rider-reports';
