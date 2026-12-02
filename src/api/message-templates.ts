@@ -48,6 +48,17 @@ export interface MessageTemplateDefinition {
   /** true = ส่งเป็น Flex Message → ต้องมีช่อง `altText` เสมอ */
   flex: boolean;
   fields: readonly MessageTemplateFieldSpec[];
+  /**
+   * `CR-056` · `REQ-SET-056` — แม่แบบตัวนี้ **เปิด/ปิดได้** จากหน้า "ตั้งค่า → ข้อความอัตโนมัติ"
+   *
+   * ปิด = ระบบ **ไม่ส่งข้อความตัวนี้เลย** (ไม่ใช่ส่งข้อความว่าง) · ช่องข้อความยังแก้ได้ตามปกติ
+   * ไม่ประกาศ (undefined) = ส่งเสมอเหมือนเดิม — ห้ามเปลี่ยนพฤติกรรมของแม่แบบที่ไม่ได้ประกาศไว้
+   *
+   * ⚠️ สวิตช์เก็บที่คอลัมน์ `message_templates.enabled` **ไม่ใช่ใน `content`**
+   *    (ทุกช่องใน `content` เป็นช่องบังคับ · ข้อควรระวังข้อ 304) และไม่ใช่แถวในตาราง `settings`
+   *    (ADR-083) · ค่าตั้งต้นของทุกแถว = `true` เพื่อให้ไซต์เดิมไม่เปลี่ยนพฤติกรรมเองตอน deploy
+   */
+  toggleable?: boolean;
 }
 
 /** เพดานความยาวของ LINE — ประกาศเป็นค่าคงที่เพื่อไม่ให้ตัวเลขกระจายอยู่ในหลายไฟล์ */
@@ -82,8 +93,12 @@ const text = (
 const altText = (placeholders?: readonly string[]) => line('altText', LINE_ALT_TEXT_MAX, placeholders);
 
 /**
- * `CR-054` · `REQ-SRQ-029` — ข้อความที่ **หน้า LIFF ส่งแทนคนไข้** ตอนเปิดจากการ์ดต้อนรับ
+ * `CR-054` · `REQ-SRQ-029` — ข้อความที่ถูกส่ง **แทนคนไข้** เมื่อกดปุ่มในการ์ดต้อนรับ
  * เป็นข้อความในห้องแชทจริง ไม่ใช่ label บนการ์ด → สั้น ๆ พอให้แอดมินกวาดตาเห็นว่า "คนไข้ active"
+ *
+ * ⚠️ `CR-057` — คำนี้กลายเป็น **ตัวจับคู่** ด้วย: ระบบตอบการ์ด "เชื่อมต่อบัญชี" เมื่อเห็น
+ *    ข้อความขาเข้าตรงกับค่านี้เป๊ะ ๆ (`REQ-SRQ-030`) · และเป็น `text` ของ message action
+ *    ซึ่ง LINE จำกัดไว้ 300 ตัวอักษร — เพดาน 100 ที่นี่จึงยังปลอดภัยเสมอ
  */
 export const LINE_ACTIVATION_MESSAGE_MAX = 100;
 
@@ -114,6 +129,8 @@ export const MESSAGE_TEMPLATE_DEFINITIONS: readonly MessageTemplateDefinition[] 
     key: MessageTemplateKey.PATIENT_WELCOME,
     channels: [LineChannel.PATIENT],
     flex: true,
+    // `CR-056` · `REQ-SET-056` — บางไซต์ไม่ต้องการข้อความต้อนรับจากระบบ (ใช้ greeting ของ LINE OA เอง)
+    toggleable: true,
     fields: [
       text('body', LINE_TEXT_MAX),
       line('actionPrompt', 160),
@@ -137,6 +154,13 @@ export const MESSAGE_TEMPLATE_DEFINITIONS: readonly MessageTemplateDefinition[] 
   },
   {
     key: MessageTemplateKey.PATIENT_LINK_FAILED,
+    channels: [LineChannel.PATIENT],
+    flex: false,
+    fields: [text('body', LINE_TEXT_MAX)],
+  },
+  {
+    // `CR-057` · `REQ-SRQ-031` — "ระบบได้ทำการเชื่อมบัญชีของคุณเรียบร้อยแล้ว"
+    key: MessageTemplateKey.PATIENT_LINK_SUCCEEDED,
     channels: [LineChannel.PATIENT],
     flex: false,
     fields: [text('body', LINE_TEXT_MAX)],
@@ -208,6 +232,14 @@ export const MESSAGE_TEMPLATE_DEFINITIONS: readonly MessageTemplateDefinition[] 
     ] as readonly MessageTemplateFieldSpec[],
   })),
 ];
+
+/**
+ * `CR-056` · `REQ-SET-056` — แม่แบบตัวนี้ปิดการส่งได้ไหม
+ * ใช้ตัวนี้ตัวเดียวทั้ง API และ web ห้ามเทียบ `definition.toggleable === true` เองในโค้ดเรียกใช้
+ */
+export function messageTemplateIsToggleable(key: MessageTemplateKey): boolean {
+  return messageTemplateDefinition(key)?.toggleable === true;
+}
 
 export function messageTemplateDefinition(
   key: MessageTemplateKey,
@@ -327,6 +359,13 @@ export interface MessageTemplateView {
   flex: boolean;
   fields: readonly MessageTemplateFieldSpec[];
   content: Record<string, string>;
+  /** `CR-056` · `REQ-SET-056` — แม่แบบนี้มีสวิตช์เปิด/ปิดไหม (คัดจากตาราง definition) */
+  toggleable: boolean;
+  /**
+   * `CR-056` · `REQ-SET-056` — สวิตช์เปิดอยู่ไหม
+   * แม่แบบที่ `toggleable !== true` เป็น `true` เสมอ (ไม่มีทางปิดได้) · ยังไม่มีแถวใน DB ก็ `true`
+   */
+  enabled: boolean;
   /** null = ยังไม่มีแถวใน DB (ยังไม่ได้รัน migration seed) → หน้าเว็บเตือนว่าต้องรัน migration */
   updatedAt: string | null;
   /** มีค่าเมื่อ content ใน DB ใช้ไม่ได้ — หน้าเว็บเตือนให้แก้ก่อนระบบจะส่งข้อความนั้นได้ */

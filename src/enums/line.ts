@@ -32,6 +32,11 @@ export const MessageTemplateKey = {
   /** F03 · REQ-SRQ-012 — เคยถูก Reject แล้วกด "เริ่มใช้งาน" ซ้ำ */
   PATIENT_LINK_FAILED: 'patient.linkFailed',
   /**
+   * `CR-057` · `REQ-SRQ-031` — ผูกบัญชีสำเร็จแล้ว (ส่งทันทีที่ `line_accounts.status`
+   * กลายเป็น `LINE_LINKED` ผ่านลิงก์/QR ที่เจ้าหน้าที่ออกให้)
+   */
+  PATIENT_LINK_SUCCEEDED: 'patient.linkSucceeded',
+  /**
    * F03 · REQ-ORD-002 — Flex "แจ้งเตือน Tele" (T-060)
    * `Q-048` (ตอบแล้ว 2026-09-04) — **แยกคนละแถวต่อผู้รับ** เพื่อให้แก้ข้อความสองฝั่งต่างกันได้
    * (การ์ดของ Technician ไม่ต้องขึ้นต้นว่า "คุณ<ชื่อคนไข้>")

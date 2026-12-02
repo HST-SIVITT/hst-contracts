@@ -81,8 +81,14 @@ export const ChatSystemMessageKind = {
   SERVICE_REQUEST_ONBOARDING: 'SERVICE_REQUEST_ONBOARDING',
   /** `REQ-SRQ-012` — เคยถูกปฏิเสธแล้วกด "เริ่มใช้งาน" ซ้ำ */
   SERVICE_REQUEST_REJECTED: 'SERVICE_REQUEST_REJECTED',
-  /** `REQ-CHT-007` — การ์ด "เชื่อมต่อบัญชี" ที่แอดมินสั่งส่งจากห้องแชท */
+  /**
+   * `REQ-CHT-007` — การ์ด "เชื่อมต่อบัญชี"
+   * ส่งได้ 2 ทาง: แอดมินกดส่งจากห้องแชท (`REQ-CHT-007`) และระบบตอบเอง
+   * เมื่อคนไข้กดปุ่มในการ์ดต้อนรับแล้วส่งคำ "เริ่มต้นใช้งาน" เข้ามา (`CR-057` · `REQ-SRQ-030`)
+   */
   LINE_CONNECT_CARD: 'LINE_CONNECT_CARD',
+  /** `CR-057` · `REQ-SRQ-031` — แจ้งผู้ใช้ว่าระบบเชื่อมบัญชีให้เรียบร้อยแล้ว */
+  ACCOUNT_LINKED: 'ACCOUNT_LINKED',
   /** `REQ-ORD-002` — การ์ดนัดหมาย Tele (คนไข้ / ช่าง) */
   ORDER_APPOINTMENT: 'ORDER_APPOINTMENT',
   /** `REQ-ORD-003` — การ์ดแจ้งงานไรเดอร์ */
@@ -97,6 +103,7 @@ export const CHAT_SYSTEM_MESSAGE_KINDS = [
   ChatSystemMessageKind.SERVICE_REQUEST_ONBOARDING,
   ChatSystemMessageKind.SERVICE_REQUEST_REJECTED,
   ChatSystemMessageKind.LINE_CONNECT_CARD,
+  ChatSystemMessageKind.ACCOUNT_LINKED,
   ChatSystemMessageKind.ORDER_APPOINTMENT,
   ChatSystemMessageKind.ORDER_RIDER_JOB,
 ] as const satisfies readonly ChatSystemMessageKind[];

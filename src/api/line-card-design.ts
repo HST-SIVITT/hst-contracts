@@ -247,7 +247,12 @@ export function isLineCardTemplateKey(key: MessageTemplateKey): boolean {
  * ชื่อที่ไม่อยู่ในลิสต์จะถูกปล่อยไว้ดิบ ๆ (ไม่แทนค่า) เพื่อให้เห็นว่าพิมพ์ผิดตั้งแต่การ์ดใบแรก
  */
 export const LINE_CARD_TOKENS: Readonly<Partial<Record<MessageTemplateKey, readonly string[]>>> = {
-  [MessageTemplateKey.PATIENT_WELCOME]: ['actionUrl'],
+  /**
+   * `CR-057` — ปุ่มในการ์ดต้อนรับเปลี่ยนจาก "เปิดลิงก์" เป็น "ส่งข้อความ" (`REQ-SRQ-029`)
+   * `activationMessage` คือคำที่ปุ่มจะส่งแทนคนไข้ · `actionUrl` **คงไว้** เพราะไซต์ที่เคย
+   * เขียนโครง JSON เองไว้แล้วยังอ้างชื่อนี้อยู่ — ถอดออกคือการ์ดของไซต์นั้นพังทันที
+   */
+  [MessageTemplateKey.PATIENT_WELCOME]: ['actionUrl', 'activationMessage'],
   [MessageTemplateKey.CHAT_LINE_CONNECT_PATIENT]: ['connectUrl', 'sentAt'],
   [MessageTemplateKey.CHAT_LINE_CONNECT_RIDER]: ['connectUrl', 'sentAt'],
   [MessageTemplateKey.CHAT_LINE_CONNECT_TECHNICIAN]: ['connectUrl', 'sentAt'],
