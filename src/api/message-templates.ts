@@ -166,6 +166,19 @@ export const MESSAGE_TEMPLATE_DEFINITIONS: readonly MessageTemplateDefinition[] 
     fields: [text('body', LINE_TEXT_MAX)],
   },
   {
+    /**
+     * `CR-060` · `REQ-SRQ-035` — แจ้งคนไข้เมื่อ **เจ้าหน้าที่** ผูกบัญชีให้จาก CMS
+     *
+     * `toggleable: true` ตามที่เจ้าของงานสั่ง — ไซต์ที่เห็นว่าซ้ำกับ `patient.startAcknowledged`
+     * ปิดได้โดย **ไม่กระทบ** ข้อความของเส้นทางที่คนไข้กดเอง (`REQ-SRQ-031`/`REQ-SRQ-032`)
+     */
+    key: MessageTemplateKey.PATIENT_LINKED_BY_ADMIN,
+    channels: [LineChannel.PATIENT],
+    flex: false,
+    toggleable: true,
+    fields: [text('body', LINE_TEXT_MAX)],
+  },
+  {
     // F03.2 `[f2-line-2.png]` — ทุกข้อความบนการ์ดต้องแก้ได้ ค่าที่ระบบเติมเองคือชื่อ/วัน/เวลา/หมายเหตุ
     key: MessageTemplateKey.APPOINTMENT_TELE_PATIENT,
     channels: [LineChannel.PATIENT],
