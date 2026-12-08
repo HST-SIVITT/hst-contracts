@@ -35,6 +35,17 @@ export const AttachmentOwnerType = {
    *    (ADR-076) ต่างจากไฟล์แนบกลุ่มอื่นที่อ่านได้เฉพาะคนมี session ของ CMS
    */
   CHAT_OUTBOUND_FILE: 'CHAT_OUTBOUND_FILE',
+  /**
+   * `CR-068` · `REQ-LIF-052` — รูปรายงานผลงาน **ต่อขา** ที่ไรเดอร์อัปจากหน้า LIFF
+   *
+   * ⚠️ เจ้าของคือ **แถวใน `order_rider_leg_reports`** (1 แถว = 1 ใบงาน × 1 ขา)
+   *    ไม่ใช่ `order_status_histories` เหมือน `ORDER_STATUS_ATTACHMENT` เพราะรายงานขานี้
+   *    **แก้ย้อนหลังได้** (ลบรูปเก่า/เพิ่มรูปใหม่/แก้คอมเมนต์) ส่วนรูปที่แนบมากับการเปลี่ยน
+   *    สถานะเป็นหลักฐานของ "ครั้งนั้น" ที่ต้องคงสภาพ
+   * ⚠️ **รูปเท่านั้น** ไม่รับ PDF — เจ้าของงานสั่งว่าเป็น "รูปภาพงาน" และหน้า LIFF แสดง
+   *    thumbnail ทุกใบ (ไฟล์ที่ไม่ใช่รูปจะกลายเป็นช่องว่างที่กดดูไม่ได้)
+   */
+  ORDER_RIDER_LEG_REPORT: 'ORDER_RIDER_LEG_REPORT',
 } as const;
 export type AttachmentOwnerType = (typeof AttachmentOwnerType)[keyof typeof AttachmentOwnerType];
 
@@ -61,6 +72,8 @@ export const ATTACHMENT_ACCEPTED_MIME: Readonly<Record<AttachmentOwnerType, read
    * ส่ง webp ไปผู้ใช้จะเห็นช่องรูปเสียในแอป LINE (ดู `LINE_IMAGE_MESSAGE_MIME`)
    */
   [AttachmentOwnerType.CHAT_OUTBOUND_FILE]: ['image/jpeg', 'image/png', 'application/pdf'],
+  /** `REQ-LIF-052` — ถ่ายจากมือถือเท่านั้น จึงเป็นรูปล้วน (ดูหมายเหตุที่ enum) */
+  [AttachmentOwnerType.ORDER_RIDER_LEG_REPORT]: ['image/jpeg', 'image/png', 'image/webp'],
 };
 
 /** นามสกุลที่ยอมให้ตั้งชื่อไฟล์ที่เก็บ — กัน path traversal และไฟล์ที่ execute ได้ */

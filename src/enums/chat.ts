@@ -93,6 +93,8 @@ export const ChatSystemMessageKind = {
   ORDER_APPOINTMENT: 'ORDER_APPOINTMENT',
   /** `REQ-ORD-003` — การ์ดแจ้งงานไรเดอร์ */
   ORDER_RIDER_JOB: 'ORDER_RIDER_JOB',
+  /** `CR-068` · `REQ-LIF-051` — ไรเดอร์กดรับ/ปฏิเสธขางานจากหน้า LIFF แล้วระบบตอบกลับเข้าแชท */
+  ORDER_RIDER_RESPONSE: 'ORDER_RIDER_RESPONSE',
 } as const;
 export type ChatSystemMessageKind =
   (typeof ChatSystemMessageKind)[keyof typeof ChatSystemMessageKind];
@@ -106,6 +108,7 @@ export const CHAT_SYSTEM_MESSAGE_KINDS = [
   ChatSystemMessageKind.ACCOUNT_LINKED,
   ChatSystemMessageKind.ORDER_APPOINTMENT,
   ChatSystemMessageKind.ORDER_RIDER_JOB,
+  ChatSystemMessageKind.ORDER_RIDER_RESPONSE,
 ] as const satisfies readonly ChatSystemMessageKind[];
 
 /**

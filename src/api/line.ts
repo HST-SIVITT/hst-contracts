@@ -275,6 +275,26 @@ export interface LiffOrderAssignmentView {
   status: AssignmentStatus;
 }
 
+/** `CR-068` · `REQ-LIF-052` — รูป 1 ใบในรายงานผลของขางาน (ไม่มี `storageKey` — รายละเอียดภายใน) */
+export interface LiffRiderLegPhotoView {
+  id: string;
+  originalName: string;
+  mime: string;
+}
+
+/**
+ * `CR-068` · `REQ-LIF-052` — รายงานผลงานของ **หนึ่งขา** (ขาส่ง/ขากลับ) ที่ไรเดอร์แก้ย้อนหลังได้
+ * `updatedAt = null` = ยังไม่เคยบันทึก → หน้า LIFF ขึ้นปุ่มใหญ่ชวนให้กดอัปโหลด
+ */
+export interface LiffRiderLegReportView {
+  role: AssignmentRole;
+  comment: string;
+  photos: LiffRiderLegPhotoView[];
+  updatedAt: string | null;
+  /** ช่วงสถานะของขานี้เปิดให้รายงานผลอยู่ไหม — คิดจาก `riderLegReportWindowOpen()` ที่ฝั่ง server */
+  open: boolean;
+}
+
 /**
  * รายละเอียดใบงานฝั่ง LIFF — server ตัดข้อมูลคนไข้ทิ้งทั้งก้อนเมื่อจบงาน
  * และคำนวณ allowedTransitions จาก state machine กลางเท่านั้น (REQ-LIF-012/023)
@@ -289,6 +309,19 @@ export interface LiffRiderJobDetailView {
   allowedTransitions: PersistedOrderStatus[];
   patient: LiffOrderPatientView | null;
   maxAttachmentFiles: number;
+  /**
+   * `CR-068` · `REQ-LIF-053` — หมุดจุดส่งของใบงาน · **ถูกตัดทิ้งพร้อมข้อมูลคนไข้** เมื่อ `patient`
+   * เป็น null (ตำแหน่งบ้านคนไข้เป็น PII ไม่น้อยกว่าที่อยู่ · `REQ-SEC-012`)
+   */
+  lat: string | null;
+  lng: string | null;
+  /** browser key ของ Maps JavaScript API — เปิดเผยกับ client อยู่แล้ว (ADR-028) */
+  googleMapsApiKey: string | null;
+  /**
+   * `CR-068` · `REQ-LIF-052` — รายงานผลของ **ขาที่ไรเดอร์คนนี้ถืออยู่** เท่านั้น
+   * เรียง **ขาส่งก่อนขากลับเสมอ** ตามที่เจ้าของงานสั่ง (`REQ-LIF-053`)
+   */
+  legReports: LiffRiderLegReportView[];
 }
 
 export interface LiffTechnicianJobView {

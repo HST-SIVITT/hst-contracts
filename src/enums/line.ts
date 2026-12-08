@@ -54,6 +54,17 @@ export const MessageTemplateKey = {
   APPOINTMENT_TELE_TECHNICIAN: 'appointment.tele.technician',
   /** F03 · REQ-ORD-003 — Flex "แจ้งงาน Rider" พร้อมปุ่มรับงาน/ยกเลิก (T-061) */
   JOB_NEW_RIDER: 'job.newRider',
+  /**
+   * `CR-068` · `REQ-LIF-051` — ข้อความยืนยันกลับเข้าแชทเมื่อไรเดอร์ **กดรับงาน** จากหน้า LIFF
+   *
+   * แยกคนละแถวกับใบ "ปฏิเสธ" ด้านล่าง (แนวเดียวกับ `appointment.tele.*` ของ `Q-048`)
+   * เพื่อให้เจ้าของไซต์ตั้งคำและเปิด/ปิดแยกกันได้
+   * ⚠️ `legOutbound`/`legInbound` คือคำที่แทน `{role}` — **คำที่ไรเดอร์อ่าน ไม่ใช่ค่า enum**
+   *    จึงต้องเป็นแถวใน DB ที่แอดมินแก้ได้ ห้ามให้ API คิดคำไทยเอง (ข้อควรระวัง 315)
+   */
+  JOB_RIDER_ACCEPTED: 'job.riderAccepted',
+  /** `CR-068` · `REQ-LIF-051` — ไรเดอร์ **ปฏิเสธ** ขางานจากหน้า LIFF */
+  JOB_RIDER_REJECTED: 'job.riderRejected',
   /** F03 · REQ-DOM-012 — แจ้ง Technician เมื่อถูก assign งาน/นัดหมาย */
   TECHNICIAN_NEW_JOB: 'technician.newJob',
   /**
@@ -126,13 +137,20 @@ export const LiffPage = {
   PROFILE: 'profile',
   /** rich menu ปุ่ม 2 ของ Rider/Technician — REQ-LIF-011 / 031 */
   JOBS: 'jobs',
+  /**
+   * `CR-068` · `REQ-LIF-050` — ปฏิทินงานของตัวเอง (เฉพาะไรเดอร์)
+   *
+   * แยกออกมาจากแท็บ "ปฏิทิน" ที่เคยอยู่ในหน้า `JOBS` เพื่อให้หน้ารายการงานเหลือแต่ลิสต์
+   * (เจ้าของงานแจ้งว่าไรเดอร์สับสนเมื่อหน้าเดียวมีทั้งสรุป/ปฏิทิน/ลิสต์)
+   */
+  CALENDAR: 'calendar',
   /** หน้าเชื่อมต่อ account (เปิดจาก QR/link ไม่ใช่ rich menu) — REQ-SEC-031 · T-044 · T-046 */
   LINK: 'link',
 } as const;
 export type LiffPage = (typeof LiffPage)[keyof typeof LiffPage];
 
 /** ทุกหน้า LIFF ที่ระบบมี เรียงตามลำดับที่แสดงในฟอร์มตั้งค่า */
-export const LIFF_PAGES = [LiffPage.PROFILE, LiffPage.JOBS, LiffPage.LINK] as const;
+export const LIFF_PAGES = [LiffPage.PROFILE, LiffPage.JOBS, LiffPage.CALENDAR, LiffPage.LINK] as const;
 
 /**
  * หน้า LIFF ที่แต่ละ channel **มีจริง** — FT-13 §A/B/C
@@ -145,7 +163,8 @@ export const LIFF_PAGES = [LiffPage.PROFILE, LiffPage.JOBS, LiffPage.LINK] as co
  */
 export const LINE_CHANNEL_LIFF_PAGES: Readonly<Record<LineChannel, readonly LiffPage[]>> = {
   [LineChannel.PATIENT]: [LiffPage.PROFILE, LiffPage.LINK],
-  [LineChannel.RIDER]: [LiffPage.PROFILE, LiffPage.JOBS, LiffPage.LINK],
+  // `CR-068` · `REQ-LIF-050` — `CALENDAR` มีจริง **เฉพาะไรเดอร์** (ช่องอื่นยังไม่มีหน้านี้)
+  [LineChannel.RIDER]: [LiffPage.PROFILE, LiffPage.JOBS, LiffPage.CALENDAR, LiffPage.LINK],
   [LineChannel.TECHNICIAN]: [LiffPage.PROFILE, LiffPage.JOBS, LiffPage.LINK],
   // `REQ-DVM-007` — ชุดหน้าเดียวกับไรเดอร์: ดูโปรไฟล์/สลับสถานะพร้อมรับงาน + รายการงานของตัวเอง
   [LineChannel.DEVICE_MANAGER]: [LiffPage.PROFILE, LiffPage.JOBS, LiffPage.LINK],

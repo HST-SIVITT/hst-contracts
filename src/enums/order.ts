@@ -342,6 +342,42 @@ export function orderJourneyIndex(status: OrderStatus): number {
 }
 
 /**
+ * ขาของไรเดอร์ — เรียง **ขาส่งก่อนขากลับเสมอ** (`CR-068` · `REQ-LIF-053`)
+ * ใช้ตัวนี้ทุกที่ที่ต้องวนขางาน ห้ามเขียน `[RIDER_OUTBOUND, RIDER_INBOUND]` ซ้ำเอง
+ */
+export const RIDER_LEG_ROLES = [
+  AssignmentRole.RIDER_OUTBOUND,
+  AssignmentRole.RIDER_INBOUND,
+] as const;
+export type RiderLegRole = (typeof RIDER_LEG_ROLES)[number];
+
+export function isRiderLegRole(role: AssignmentRole): role is RiderLegRole {
+  return (RIDER_LEG_ROLES as readonly AssignmentRole[]).includes(role);
+}
+
+/** สถานะแรกที่ขานั้น "เริ่มทำงานจริง" — ขาส่งเริ่มที่รอจัดส่ง · ขากลับเริ่มที่รอรับอุปกรณ์กลับ */
+const RIDER_LEG_REPORT_OPENS_AT: Readonly<Record<RiderLegRole, PersistedOrderStatus>> = {
+  [AssignmentRole.RIDER_OUTBOUND]: OrderStatus.READY_TO_DISPATCH,
+  [AssignmentRole.RIDER_INBOUND]: OrderStatus.AWAITING_PICKUP,
+};
+
+/**
+ * `CR-068` · `REQ-LIF-052` [MUST] — ขานี้เปิดให้ไรเดอร์รายงานผล (รูป + คอมเมนต์) อยู่ไหม
+ *
+ * "ตั้งแต่สถานะที่ขานั้นเริ่มทำงาน ขึ้นไป แต่ยังไม่ `สำเร็จ`/`ยกเลิก`" — เจ้าของงานข้อ 1.3.4.2/4
+ *
+ * ⚠️ **ตัวตัดสินตัวเดียว** ของทั้ง API และหน้า LIFF (`REQ-SEC-010` — UI เปิดปุ่มได้ก็เมื่อ server
+ *    ยอมเท่านั้น) · ห้ามเทียบสถานะเองที่จุดเรียกใช้
+ * ⚠️ ลำดับสถานะอ่านจาก `ORDER_STATUS_JOURNEY` ที่ derive มาจากตาราง transition
+ *    → เพิ่ม/ย้ายสถานะในตารางเดียว แล้วช่วงนี้ขยับตามเอง (ADR-035)
+ */
+export function riderLegReportWindowOpen(leg: RiderLegRole, status: OrderStatus): boolean {
+  if (status === OrderStatus.COMPLETED || status === OrderStatus.CANCELLED) return false;
+  const index = orderJourneyIndex(status);
+  return index >= 0 && index >= orderJourneyIndex(RIDER_LEG_REPORT_OPENS_AT[leg]);
+}
+
+/**
  * `CR-011` ข้อ 2.3 · `REQ-ORD-052` [MUST] — โหมดของ popup "อัพเดทสถานะใบงาน"
  *
  * `SEQUENTIAL` (ค่าเริ่มต้น) = เดินตามตาราง DOM-02 §2.4 **บวกสถานะย้อนหลังบนเส้นทางหลัก**

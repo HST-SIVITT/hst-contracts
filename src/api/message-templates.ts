@@ -214,6 +214,31 @@ export const MESSAGE_TEMPLATE_DEFINITIONS: readonly MessageTemplateDefinition[] 
       altText(['orderCode']),
     ],
   },
+  /**
+   * `CR-068` · `REQ-LIF-051` — ระบบตอบกลับเข้าแชทเมื่อไรเดอร์กดรับ/ปฏิเสธขางานจากหน้า LIFF
+   *
+   * ช่องเหมือนกันทั้งสองใบ ต่างกันแค่ข้อความที่ตั้งไว้ · `toggleable: true` เพราะเป็นข้อความ
+   * ที่บางไซต์อาจไม่ต้องการ (ไรเดอร์เห็นผลบนหน้า LIFF อยู่แล้ว)
+   *
+   * ⚠️ `{role}` ถูกแทนด้วย `legOutbound`/`legInbound` **ของแถวนี้เอง** ไม่ใช่คำที่ API คิดขึ้น
+   *    (ข้อควรระวัง 315) · ทั้งสองช่องเป็นช่องบังคับเหมือนทุกช่องใน `content` (ข้อ 304)
+   */
+  ...(
+    [
+      MessageTemplateKey.JOB_RIDER_ACCEPTED,
+      MessageTemplateKey.JOB_RIDER_REJECTED,
+    ] as const
+  ).map((key) => ({
+    key,
+    channels: [LineChannel.RIDER] as readonly LineChannel[],
+    flex: false,
+    toggleable: true,
+    fields: [
+      text('body', LINE_TEXT_MAX, ['orderCode', 'role']),
+      line('legOutbound', LABEL_MAX),
+      line('legInbound', LABEL_MAX),
+    ] as readonly MessageTemplateFieldSpec[],
+  })),
   {
     key: MessageTemplateKey.TECHNICIAN_NEW_JOB,
     channels: [LineChannel.TECHNICIAN],
