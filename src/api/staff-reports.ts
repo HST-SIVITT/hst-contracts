@@ -21,29 +21,40 @@ export type TechnicianPayoutLeg =
   | typeof AssignmentRole.TECHNICIAN_READER;
 /** ขาที่รายงาน Device Manager จ่าย — ทำความสะอาดอุปกรณ์ของเคสที่ปฏิบัติการจบแล้ว */
 export type DeviceManagerPayoutLeg = typeof AssignmentRole.DEVICE_MANAGER;
-export type StaffPayoutLeg = TechnicianPayoutLeg | DeviceManagerPayoutLeg;
+/** `CR-070` ข้อ 1 · `REQ-CSP-005` — ขาที่รายงาน Customer Support จ่าย (1 ขา · รายเคสต่อคน) */
+export type CustomerSupportPayoutLeg = typeof AssignmentRole.CUSTOMER_SUPPORT;
+export type StaffPayoutLeg =
+  | TechnicianPayoutLeg
+  | DeviceManagerPayoutLeg
+  | CustomerSupportPayoutLeg;
 
 export const STAFF_PAYOUT_LEGS: readonly StaffPayoutLeg[] = [
   AssignmentRole.TECHNICIAN,
   AssignmentRole.TECHNICIAN_READER,
   AssignmentRole.DEVICE_MANAGER,
+  AssignmentRole.CUSTOMER_SUPPORT,
 ];
 
 /** ชนิดรายงาน — ใช้ค่าเดียวกับ `AssigneeType` ที่ `order_assignments.assignee_type` เก็บอยู่แล้ว */
 export type StaffReportKind =
   | typeof AssigneeType.TECHNICIAN
-  | typeof AssigneeType.DEVICE_MANAGER;
+  | typeof AssigneeType.DEVICE_MANAGER
+  /** `CR-070` · `REQ-CSP-005` */
+  | typeof AssigneeType.CUSTOMER_SUPPORT;
 
 export const STAFF_REPORT_KINDS: readonly StaffReportKind[] = [
   AssigneeType.TECHNICIAN,
   AssigneeType.DEVICE_MANAGER,
+  AssigneeType.CUSTOMER_SUPPORT,
 ];
 
 /** ขาที่รายงานชนิดนั้นแสดง — **ที่เดียว** ที่ผูกชนิดรายงานกับบทบาท ห้าม hardcode ที่หน้าเว็บ */
 export function staffReportLegs(kind: StaffReportKind): readonly StaffPayoutLeg[] {
-  return kind === AssigneeType.TECHNICIAN
-    ? [AssignmentRole.TECHNICIAN, AssignmentRole.TECHNICIAN_READER]
-    : [AssignmentRole.DEVICE_MANAGER];
+  if (kind === AssigneeType.TECHNICIAN)
+    return [AssignmentRole.TECHNICIAN, AssignmentRole.TECHNICIAN_READER];
+  // `CR-070` · `REQ-CSP-005` — รายงาน Customer Support มีขาเดียวเหมือน Device Manager
+  if (kind === AssigneeType.CUSTOMER_SUPPORT) return [AssignmentRole.CUSTOMER_SUPPORT];
+  return [AssignmentRole.DEVICE_MANAGER];
 }
 
 /**

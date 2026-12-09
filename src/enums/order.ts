@@ -112,6 +112,12 @@ export const AssignmentRole = {
    *    จึงไม่ถูกใส่ใน `ORDER_TRANSITION_RULES` และไม่มีใน `OrderNotificationRecipient`
    */
   DEVICE_MANAGER: 'DEVICE_MANAGER',
+  /**
+   * `CR-070` ข้อ 1 · `REQ-CSP-003` — Customer Support ประจำใบงาน (**หลายคนได้** · ไม่บังคับ)
+   * ⚠️ **ไม่มีปุ่มเดินงานใด ๆ** · **ไม่มี LINE OA / LIFF / แชท** — กติกาเดียวกับ `TECHNICIAN_READER`
+   *    จึงไม่ถูกใส่ใน `ORDER_TRANSITION_RULES` และไม่มีใน `OrderNotificationRecipient`
+   */
+  CUSTOMER_SUPPORT: 'CUSTOMER_SUPPORT',
 } as const;
 export type AssignmentRole = (typeof AssignmentRole)[keyof typeof AssignmentRole];
 
@@ -160,6 +166,8 @@ export const AssigneeType = {
   TECHNICIAN: 'TECHNICIAN',
   /** `CR-012` · `REQ-DVM-003` — ผู้ดูแลอุปกรณ์ (คนละตารางกับไรเดอร์/ช่าง) */
   DEVICE_MANAGER: 'DEVICE_MANAGER',
+  /** `CR-070` · `REQ-CSP-003` — Customer Support (ตาราง `customer_supports`) */
+  CUSTOMER_SUPPORT: 'CUSTOMER_SUPPORT',
 } as const;
 export type AssigneeType = (typeof AssigneeType)[keyof typeof AssigneeType];
 
@@ -183,6 +191,8 @@ export const TECHNICIAN_ASSIGNMENT_ROLES = [
 export const MULTI_ASSIGNEE_ROLES = [
   AssignmentRole.TECHNICIAN,
   AssignmentRole.TECHNICIAN_READER,
+  // `CR-070` ข้อ 1 · `REQ-CSP-003` — Customer Support ใส่ได้หลายคนต่อใบงาน (ฟอร์มมีปุ่ม "เพิ่ม")
+  AssignmentRole.CUSTOMER_SUPPORT,
 ] as const;
 
 /** `REQ-ORD-085` — บทบาทนี้ใส่ได้หลายคนไหม (ห้ามเทียบชื่อ role เองตามจุดใช้งาน) */
@@ -199,6 +209,8 @@ export const MAX_ASSIGNEES_PER_ROLE = 10;
 /** บทบาทในใบงาน → ชนิดของผู้รับงาน — ห้ามเดาเอง ใช้ตัวนี้ที่เดียว */
 export function assigneeTypeForRole(role: AssignmentRole): AssigneeType {
   if (role === AssignmentRole.DEVICE_MANAGER) return AssigneeType.DEVICE_MANAGER;
+  // `CR-070` · `REQ-CSP-003`
+  if (role === AssignmentRole.CUSTOMER_SUPPORT) return AssigneeType.CUSTOMER_SUPPORT;
   return (TECHNICIAN_ASSIGNMENT_ROLES as readonly AssignmentRole[]).includes(role)
     ? AssigneeType.TECHNICIAN
     : AssigneeType.RIDER;
@@ -516,6 +528,8 @@ export const OrderPickerTarget = {
   EQUIPMENT: 'EQUIPMENT',
   /** `CR-012` ข้อ 4 · `REQ-DVM-003` */
   DEVICE_MANAGER: 'DEVICE_MANAGER',
+  /** `CR-070` ข้อ 1 · `REQ-CSP-003` */
+  CUSTOMER_SUPPORT: 'CUSTOMER_SUPPORT',
 } as const;
 export type OrderPickerTarget = (typeof OrderPickerTarget)[keyof typeof OrderPickerTarget];
 

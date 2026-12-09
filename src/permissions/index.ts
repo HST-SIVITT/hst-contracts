@@ -12,6 +12,8 @@ export const PermissionSubject = {
   RIDERS: 'riders',
   /** `CR-012` · `REQ-DVM-001` — ผู้ดูแลอุปกรณ์ (Device Manager) · เมนูใต้ "ไรเดอร์" */
   DEVICE_MANAGERS: 'device_managers',
+  /** `CR-070` · `REQ-CSP-001` — Customer Support · เมนูใต้ "Device Manager" */
+  CUSTOMER_SUPPORTS: 'customer_supports',
   EQUIPMENTS: 'equipments',
   CHAT: 'chat',
   SYSTEM_USERS: 'system_users',
