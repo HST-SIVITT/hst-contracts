@@ -44,6 +44,23 @@ export function teleLinkUrl(baseUrl: string, token: string): string {
   return `${baseUrl.replace(/\/+$/, '')}${teleLinkPath(token)}`;
 }
 
+/**
+ * พารามิเตอร์ของ LINE ที่สั่งให้เปิดลิงก์ใน **เบราว์เซอร์ของเครื่อง** แทนเบราว์เซอร์ในแอป LINE
+ * — `REQ-ORD-090` (`CR-071`) · ใช้ได้กับ URL ทั่วไปที่กดจาก LINE (ยกเว้น LIFF URL)
+ * https://developers.line.biz/en/docs/line-login/using-line-url-scheme/
+ */
+export const LINE_EXTERNAL_BROWSER_PARAM = 'openExternalBrowser';
+
+/**
+ * URL ของลิงก์ตัวกลางสำหรับ **ปุ่มบนการ์ด LINE** โดยเฉพาะ
+ *
+ * เบราว์เซอร์ใน LINE ย่อหน้าต่างเก็บเป็นไอคอนได้ คนไข้กดลิงก์ซ้ำจึงมีห้องประชุมเปิดค้างหลาย
+ * หน้าต่าง = อยู่ในห้องหลายคน · ที่ให้ผู้ใช้คัดลอกยังใช้ `teleLinkUrl()` แบบสั้นเหมือนเดิม
+ */
+export function teleLinkCardUrl(baseUrl: string, token: string): string {
+  return `${teleLinkUrl(baseUrl, token)}?${LINE_EXTERNAL_BROWSER_PARAM}=1`;
+}
+
 /** คำตอบของ `GET /tele-links/:token` — เปิดสาธารณะ จึงคืนเฉพาะปลายทาง ไม่มีข้อมูลผู้ป่วย */
 export interface TeleLinkTargetView {
   url: string;
